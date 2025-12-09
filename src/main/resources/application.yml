@@ -1,0 +1,52 @@
+server:
+  port: 8082
+  servlet:
+    context-path: /
+
+spring:
+  application:
+    name: schedule-service
+  task:
+    scheduling:
+      pool:
+        size: 5
+      thread-name-prefix: scheduler-
+services:
+  data-service:
+    base-url: http://localhost:8080
+    endpoints:
+      get-events: /api/events
+
+  report-service:
+    base-url: http://localhost:8083
+    endpoints:
+      post-events: /api/events
+
+# Scheduler Cron Configuration
+scheduler:
+  # Запускаем каждые 5 минут
+  cron: "0 */5 * * * *"
+
+  # Параметр вкл выкл шедуллера
+  enabled: true
+
+  batch-size: 100
+
+  retry:
+    max-attempts: 3
+    delay: 5000
+
+logging:
+  level:
+    ru.chamorcev.schedule_service: DEBUG
+    org.springframework.scheduling: INFO
+    org.springframework.web.reactive: DEBUG
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always
